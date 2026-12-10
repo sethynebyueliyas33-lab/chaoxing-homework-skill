@@ -9,7 +9,7 @@ a limited number of times, so open only the assignment being done.
 
 Usage:
   python3 list_homework.py --cookies <cookies.json> \\
-      --course-id 255592367 --class-id 153089097 --cpi 511447510
+      --course-id <courseId> --class-id <classId> --cpi <cpi>
       [--with-relay] [--relay-port 18081]
 
 --with-relay starts scripts/relay.py (local CONNECT relay for machines

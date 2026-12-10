@@ -8,8 +8,8 @@ does NOT work (list returns "无权限的操作！", detail without enc returns
 
 Usage:
   python3 shot.py --cookies <cookies.json> \\
-      --course-id 255592367 --class-id 153089097 --cpi 511447510 \\
-      --work-title "第三单元练习题" --out shot.png [--with-relay]
+      --course-id <courseId> --class-id <classId> --cpi <cpi> \\
+      --work-title "作业标题" --out shot.png [--with-relay]
 
 Check the PNG for personal data (name, student ID, avatar, school,
 phone, email) before using it anywhere. The relay is started/stopped

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Submit an oral (recording) Chaoxing homework.
 
-Verified sequence (2026-12-09 real run, oral assignment -> 96.3/100;
-see RECORDS.md §6a). This script transcribes that sequence; the write
-calls were NOT re-executed while packaging this skill, because that
-would submit homework. Before first real use, run `check` and
-`list_homework.py` and compare against the site.
+Verified sequence (example run 2026-12-09: oral assignment, 1 question,
+100 points -> intelligent score 96.3; see RECORDS.md §6a). This script
+transcribes that sequence; the write calls were NOT re-executed while
+packaging this skill, because that would submit homework. Before first
+real use, run `check` and `list_homework.py` and compare against the
+site.
 
 Sequence:
   1. In-site navigation to the detail page (site builds enc itself).
@@ -27,8 +28,8 @@ with a message instead of guessing.
 
 Usage:
   python3 submit_oral.py --cookies <cookies.json> \\
-      --course-id 255592367 --class-id 153089097 --cpi 511447510 \\
-      --work-title "第三单元 Text A 段落" --audio reading.mp3
+      --course-id <courseId> --class-id <classId> --cpi <cpi> \\
+      --work-title "作业标题" --audio reading.mp3
       [--dry-run] [--with-relay]
 
 --dry-run prints the exact requests that would be sent (URLs with enc

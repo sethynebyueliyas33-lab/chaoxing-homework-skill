@@ -1,5 +1,5 @@
 name: "chaoxing-homework"
 title: "Chaoxing Homework Automation"
-description: "Operate the user's own Chaoxing (Xuexitong) account with their own exported cookies: list courses and homework, do oral reading homework with a cloned human voice, do written exercises, submit, and verify the score."
+description: "Two things, in order. (1) Universal cookies login: the user hands their own exported cookies file (0600, local, read-only) to their own Muse, which uses it to verify the login state, keep it alive, and operate on the user's behalf — the mechanism is generic, for any site that logs in with cookies. (2) Chaoxing (Xuexitong) homework automation on top of that login: list courses and homework, do oral reading homework with a cloned human voice, do written exercises, submit, and verify the score."
 category: "Work and knowledge"
 include_in_prompt: false

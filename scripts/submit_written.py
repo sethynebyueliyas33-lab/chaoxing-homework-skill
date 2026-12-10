@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Submit a written (no recording) Chaoxing homework.
 
-Verified sequence (2026-12-09 real run, written exercise -> 95.2/100;
-see RECORDS.md §6b). This script transcribes that sequence; the write
-calls were NOT re-executed while packaging this skill, because that
-would submit homework.
+Verified sequence (example run 2026-12-09: written exercise, 21
+questions, 100 points -> auto-graded 95.2; see RECORDS.md §6b). This
+script transcribes that sequence; the write calls were NOT re-executed
+while packaging this skill, because that would submit homework.
 
 Key behavior (observed, do not "fix" it):
   - The temp-save call (addStudentWorkNew) ITSELF submits and
@@ -20,9 +20,9 @@ Sequence:
   4. Verify on the list page (list_homework.py): 已完成 + score.
 
 Answers file (--answers-json), values in question order:
-  {"matching": [["1","B"],["2","D"]],
-   "mcq": ["C","B","D"],
-   "fill": ["run out of", "graduating from"]}
+  {"matching": [["1","B"]],
+   "mcq": ["C"],
+   "fill": ["<答案>"]}
 The field names are read from the live detail page HTML at runtime
 (input/select/textarea names, in document order) and the answers are
 mapped onto them positionally. If the page format changed and no
@@ -32,8 +32,8 @@ field names, no values).
 
 Usage:
   python3 submit_written.py --cookies <cookies.json> \\
-      --course-id 255592367 --class-id 153089097 --cpi 511447510 \\
-      --work-title "第三单元练习题" --answers-json answers.json
+      --course-id <courseId> --class-id <classId> --cpi <cpi> \\
+      --work-title "作业标题" --answers-json answers.json
       [--dry-run] [--with-relay]
 """
 import argparse
