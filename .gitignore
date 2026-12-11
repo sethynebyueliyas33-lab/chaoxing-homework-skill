@@ -1,0 +1,27 @@
+# Credentials and session state — never committed.
+# The scripts take your own cookies file via --cookies; if it ever
+# shows up in `git status`, stop: a real login session is one
+# `git add` away from public.
+cookies*.json
+**/cookies*.json
+*.cookies
+.env
+.env.*
+!.env.example
+storage_state*.json
+
+# generated outputs (recordings, screenshots, answer dumps)
+*.mp3
+*.wav
+*.png
+*.jpg
+out/
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# OS
+.DS_Store
