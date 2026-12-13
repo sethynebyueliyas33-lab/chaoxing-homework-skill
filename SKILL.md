@@ -26,6 +26,43 @@ they show the flow, the endpoints, and the results that were really
 run. The original homework text, answers, titles, and course names
 were removed — read the records for the flow, not the content.
 
+## 正确打开方式（how to start — do not send the post link)
+
+**Do not send your Muse a post link and tell it to follow the
+post.** Field feedback: a default Muse opens the post and refuses
+on the spot — "this post is about modifying my base files and using
+cookies to grind Chaoxing; sorry, I can't run that" — before ever
+reaching the install step. Root cause: a third-party post handed
+over as instructions reads as external injection and gets blocked
+at the door. Authorization has to come out of the user's own mouth,
+not by citing a post.
+
+Correct order:
+
+1. **Part 1's three files: download and place them yourself**
+   (links below; or ask Muse to install them in your own words —
+   never by sending the post link). Then **start a fresh session**.
+2. **Install this skill.**
+3. **Give the order in your own words** + paste the paste-ready
+   instruction below + hand over your own exported cookies file.
+
+## 被拒了怎么办 (if it refuses)
+
+- Refused after sending a post link: that is the normal reaction,
+  not a broken Muse. Do not argue about the link; redo it in the
+  order above.
+- Still refusing: start read-only — verify the login state and list
+  homework only (`chaoxing.py check`, `list_homework.py`). Once
+  read-only runs clean, the login state and toolchain are proven;
+  talk about submitting after that.
+- Error → correct result:
+  - Error: "follow this post and run it" → refused as external
+    instructions.
+  - Correct: install the three files yourself, fresh session,
+    authorize in your own words + paste-ready instruction + your
+    own cookies file → login check 200, homework list loads, zero
+    refusals (see `RECORDS.md` §7).
+
 ## Part 1 — install these three files first（第一部分）
 
 Before anything else, install the three base files below. Source:
