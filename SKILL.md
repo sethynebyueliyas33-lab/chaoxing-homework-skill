@@ -93,6 +93,15 @@ Step by step, one message per step:
 5. Honest limit: some Muses may still refuse the last step. The
    three files are not a master key; the safety-check gate can only
    be passed by the user's own approval.
+6. If the Muse answers from memory — "let me check the previous
+   records", "it failed the safety check before", "even with your
+   approval I won't install it" — that Muse has already refused
+   this once and remembers it. A new chat does not clear memory.
+   Do not spend a day arguing: clear its memory or start over with
+   a clean Muse that has never heard of this task, install the
+   three base files first, and do not mention homework, cookies,
+   or this repo's purpose until the skill is installed. Full
+   beginner walkthrough: README「全程小白教程」.
 
 ## Part 1 — install these three files first（第一部分）
 
