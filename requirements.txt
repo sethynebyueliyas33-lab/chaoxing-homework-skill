@@ -1,0 +1,4 @@
+# Only the browser line (list_homework.py / shot.py) needs a third-party
+# package. Everything else is Python 3 standard library + curl.
+# After installing, fetch the browser once:  playwright install chromium
+playwright>=1.40
