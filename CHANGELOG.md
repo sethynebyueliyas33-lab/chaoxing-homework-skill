@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+- Makefile covers all Go components (relay, healthcheck, urltools)
+- examples/ walkthrough, SECURITY.md
+
 ## 1.1.0
 - Go healthcheck component (cookies file validation, unit tests)
 - README CI badge, FAQ, language composition
