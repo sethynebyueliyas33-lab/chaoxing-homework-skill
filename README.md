@@ -1,5 +1,7 @@
 # chaoxing-homework-skill
 
+![ci](https://github.com/sethynebyueliyas33-lab/chaoxing-homework-skill/actions/workflows/ci.yml/badge.svg)
+
 ## 全程小白教程（从零开始，一步别跳）
 
 读者反馈汇总出来的最重要一条：**顺序错了，后面全白费。**
@@ -326,3 +328,10 @@ python3 scripts/submit_written.py --cookies <你的 cookies.json> \
 脚本默认安全姿态：`chaoxing.py` / `list_homework.py` / `shot.py`
 只读；`submit_oral.py` / `submit_written.py` 支持 `--dry-run`
 先行打印将发送的请求（enc 打码），不加参数才真正提交。
+
+## 常见问题
+
+- **被拒了怎么办？** 先看顺序：基础配置 → 只装技能 → 只读验证 → 提交，四步分四条消息，每步本人批准。已经拒过的助手会记住，换干净的从头来。
+- **只读先行是什么？** 第一次只验登录态、查课程和未完成清单，不提交任何东西；跑通了再做一节。
+- **怎么更新仓库？** 让助手重新拉本仓库覆盖旧版，更新完开新会话再用。提示词见小白教程第 6 条。
+- **语言构成？** Go 做中继守护与登录态健康检查（单二进制、并发、带单测），Python 做课程流程（生态最强），Shell 做一键安装，Makefile+CI 做验证。
