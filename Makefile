@@ -23,5 +23,5 @@ check: vet test compile ## everything CI runs
 	@echo "check OK"
 
 clean:
-	rm -f scripts/relay-go/relay scripts/healthcheck-go/healthcheck scripts/urltools-go/urltools
+	rm -f scripts/relay-go/relay scripts/healthcheck-go/healthcheck scripts/urltools-go/urltools scripts/htmlfields-go/htmlfields
 	rm -rf scripts/__pycache__
