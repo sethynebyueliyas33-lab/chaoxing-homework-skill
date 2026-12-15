@@ -45,6 +45,10 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common as C
 
+NOTE (verified 2026-12-14): uploadNew needs query params t/enc2/userId/uploadtype=work
+taken from the rendered detail page (window.currentTime/uploadEnc/uid), form fields
+file (filename 新录音.mp3) + name; success returns {"url": "<objectId>", "state": "SUCCESS"}.
+Bare multipart without params returns {"state":"error Params"}.
 UPLOAD_URL = C.BASE + "/upload-ans/upload/uploadNew"
 SAVE_URL = C.BASE + "/mooc-ans/work/addStudentWorkNew"
 VALIDATE_URL = C.BASE + "/mooc-ans/work/validate"
