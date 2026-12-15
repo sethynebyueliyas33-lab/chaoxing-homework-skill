@@ -3,7 +3,7 @@
 
 GO ?= go
 PY ?= python3
-GO_DIRS := scripts/relay-go scripts/healthcheck-go scripts/urltools-go
+GO_DIRS := scripts/relay-go scripts/healthcheck-go scripts/urltools-go scripts/htmlfields-go
 
 .PHONY: build test check vet compile clean
 
