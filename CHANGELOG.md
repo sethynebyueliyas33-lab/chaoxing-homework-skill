@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0
+- OCS 网课助手（ocsjs/ocsjs）章节任务点落地路线：安装、登录、核对步骤
+
 ## 1.2.0
 - Makefile covers all Go components (relay, healthcheck, urltools)
 - examples/ walkthrough, SECURITY.md

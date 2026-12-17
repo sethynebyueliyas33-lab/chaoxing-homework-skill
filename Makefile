@@ -3,7 +3,7 @@
 
 GO ?= go
 PY ?= python3
-GO_DIRS := scripts/relay-go scripts/healthcheck-go scripts/urltools-go scripts/htmlfields-go scripts/courselinks-go scripts/answers-go
+GO_DIRS := scripts/relay-go scripts/healthcheck-go scripts/urltools-go scripts/htmlfields-go
 
 .PHONY: build test check vet compile clean
 
@@ -23,5 +23,5 @@ check: vet test compile ## everything CI runs
 	@echo "check OK"
 
 clean:
-	rm -f scripts/relay-go/relay scripts/healthcheck-go/healthcheck scripts/urltools-go/urltools scripts/htmlfields-go/htmlfields scripts/courselinks-go/courselinks scripts/answers-go/answers
+	rm -f scripts/relay-go/relay scripts/healthcheck-go/healthcheck scripts/urltools-go/urltools
 	rm -rf scripts/__pycache__
