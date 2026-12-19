@@ -76,50 +76,68 @@ func LoggedIn(code, body string) bool {
 		strings.Contains(body, "我学的课")
 }
 
-func usage() {
-	fmt.Fprintln(os.Stderr, "usage: courselinks links|titles|login-state <code>  (page HTML on stdin)")
+// maxInputBytes caps stdin: a saved course-list page is well under
+// 16 MiB, so anything larger is not buffered whole into memory.
+// A var so tests can shrink it.
+var maxInputBytes int64 = 16 << 20
+
+func readLimited(r io.Reader) ([]byte, error) {
+	body, err := io.ReadAll(io.LimitReader(r, maxInputBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(body)) > maxInputBytes {
+		return nil, fmt.Errorf("input too large (limit %d bytes)", maxInputBytes)
+	}
+	return body, nil
 }
 
-func main() {
-	args := os.Args[1:]
+func usage(w io.Writer) {
+	fmt.Fprintln(w, "usage: courselinks links|titles|login-state <code>  (page HTML on stdin)")
+}
+
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) < 1 {
-		usage()
-		os.Exit(2)
+		usage(stderr)
+		return 2
 	}
-	body, err := io.ReadAll(os.Stdin)
+	body, err := readLimited(stdin)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "read stdin:", err)
-		os.Exit(2)
+		fmt.Fprintln(stderr, "read stdin:", err)
+		return 2
 	}
 	switch args[0] {
 	case "links":
 		if len(args) != 1 {
-			usage()
-			os.Exit(2)
+			usage(stderr)
+			return 2
 		}
 		for _, l := range ParseCourseLinks(string(body)) {
-			fmt.Printf("%s\t%s\t%s\n", l.CourseID, l.ClassID, l.CPI)
+			fmt.Fprintf(stdout, "%s\t%s\t%s\n", l.CourseID, l.ClassID, l.CPI)
 		}
 	case "titles":
 		if len(args) != 1 {
-			usage()
-			os.Exit(2)
+			usage(stderr)
+			return 2
 		}
 		for _, t := range ParseTitles(string(body)) {
-			fmt.Println(t)
+			fmt.Fprintln(stdout, t)
 		}
 	case "login-state":
 		if len(args) != 2 {
-			usage()
-			os.Exit(2)
+			usage(stderr)
+			return 2
 		}
 		ok := LoggedIn(args[1], string(body))
-		fmt.Println(ok)
+		fmt.Fprintln(stdout, ok)
 		if !ok {
-			os.Exit(1)
+			return 1
 		}
 	default:
-		usage()
-		os.Exit(2)
+		usage(stderr)
+		return 2
 	}
+	return 0
 }
+
+func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }

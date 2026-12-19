@@ -136,3 +136,27 @@ func TestCLI(t *testing.T) {
 		}
 	})
 }
+
+func TestCLIRejectsOversizedInput(t *testing.T) {
+	old := maxInputBytes
+	maxInputBytes = 16
+	t.Cleanup(func() { maxInputBytes = old })
+	big := `<input name="` + strings.Repeat("a", 64) + `">`
+	var stdout, stderr bytes.Buffer
+	if code := run(nil, strings.NewReader(big), &stdout, &stderr); code != 2 {
+		t.Fatalf("oversized stdin code=%d want 2", code)
+	}
+	if !strings.Contains(stderr.String(), "too large") {
+		t.Fatalf("stderr %q want too large", stderr.String())
+	}
+	// Oversized file input is capped too, not just stdin.
+	p := filepath.Join(t.TempDir(), "big.html")
+	if err := os.WriteFile(p, []byte(big), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{p}, strings.NewReader(""), &stdout, &stderr); code != 2 {
+		t.Fatalf("oversized file code=%d want 2", code)
+	}
+}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"reflect"
 	"strings"
 	"testing"
@@ -78,5 +79,26 @@ func TestLoggedIn(t *testing.T) {
 		if got := LoggedIn(c.code, c.body); got != c.want {
 			t.Errorf("%s: LoggedIn = %v, want %v", c.name, got, c.want)
 		}
+	}
+}
+
+func TestRunRejectsOversizedInput(t *testing.T) {
+	old := maxInputBytes
+	maxInputBytes = 16
+	t.Cleanup(func() { maxInputBytes = old })
+	var out, errb bytes.Buffer
+	big := strings.Repeat("a", 64)
+	if rc := run([]string{"titles"}, strings.NewReader(big), &out, &errb); rc != 2 {
+		t.Fatalf("oversized rc=%d want 2", rc)
+	}
+	if !strings.Contains(errb.String(), "too large") {
+		t.Fatalf("stderr %q want too large", errb.String())
+	}
+	out.Reset()
+	if rc := run([]string{"links"}, strings.NewReader(""), &out, &errb); rc != 0 {
+		t.Fatalf("empty rc=%d want 0", rc)
+	}
+	if rc := run(nil, strings.NewReader(""), &out, &errb); rc != 2 {
+		t.Fatalf("usage rc=%d want 2", rc)
 	}
 }

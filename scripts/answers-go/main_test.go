@@ -91,3 +91,23 @@ func TestRunCLI(t *testing.T) {
 		t.Fatalf("usage rc=%d", rc)
 	}
 }
+
+func TestRunRejectsOversizedInput(t *testing.T) {
+	old := maxInputBytes
+	maxInputBytes = 16
+	t.Cleanup(func() { maxInputBytes = old })
+	var out, errb bytes.Buffer
+	big := `{"mcq":["` + strings.Repeat("A", 64) + `"]}`
+	if rc := run([]string{"flatten"}, strings.NewReader(big), &out, &errb); rc != 2 {
+		t.Fatalf("oversized rc=%d want 2", rc)
+	}
+	if !strings.Contains(errb.String(), "too large") {
+		t.Fatalf("stderr %q want too large", errb.String())
+	}
+	// Exactly at the limit still parses.
+	atLimit := `{"mcq":["AB"]}` + strings.Repeat(" ", 16-len(`{"mcq":["AB"]}`))
+	out.Reset()
+	if rc := run([]string{"flatten"}, strings.NewReader(atLimit), &out, &errb); rc != 0 || out.String() != "AB\n" {
+		t.Fatalf("at-limit rc/out: %d %q", rc, out.String())
+	}
+}

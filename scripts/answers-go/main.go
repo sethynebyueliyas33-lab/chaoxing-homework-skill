@@ -25,6 +25,22 @@ import (
 
 var sections = []string{"matching", "mcq", "fill"}
 
+// maxInputBytes caps stdin: an answers file is a few KB of JSON, so
+// anything past 16 MiB is a mistake or abuse, not input worth buffering
+// whole into memory. A var so tests can shrink it.
+var maxInputBytes int64 = 16 << 20
+
+func readLimited(r io.Reader) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r, maxInputBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > maxInputBytes {
+		return nil, fmt.Errorf("input too large (limit %d bytes)", maxInputBytes)
+	}
+	return raw, nil
+}
+
 // pyStr renders a JSON value the way Python str() would for the types
 // an answers file can hold: strings verbatim, bools True/False, None,
 // integral floats without a decimal point (str(2.0) is "2.0" in Python,
@@ -125,7 +141,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "usage: answers-go flatten")
 		return 2
 	}
-	raw, err := io.ReadAll(stdin)
+	raw, err := readLimited(stdin)
 	if err != nil {
 		fmt.Fprintln(stderr, "read stdin:", err)
 		return 2
