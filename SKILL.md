@@ -322,3 +322,9 @@ in-page navigation must carry `enc`.
 - If Chaoxing changes its pages, re-derive the endpoints from the
   live page's network requests (the browser path shows them) instead
   of guessing.
+
+## 实录更新（2026-12-19）
+- 口语作业分段读：一段一句生成，句首加 "Well." 引导词再裁掉约 1 秒，停顿和句中 um 保留；atempo 0.96 放慢，低通 4500Hz + 轻微回声让咬字黏糊一点，像英语不好的学生。
+- 宿舍底噪每份换新偏移（房间音 + 风扇声两层，音量压在人声底下），别每份用同一套。
+- 提交前核对：列表页目标作业状态必须是「未交」才点开；详情页先核对跟读文本关键词对得上再上传，标题以列表页原样为准（单元名后可能没空格）。
+- 提交成功以「提交成功 / 等待教师批阅」页为准；智能测评出分有延迟，没出分就照实说待批阅，别编分。

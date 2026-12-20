@@ -11,22 +11,6 @@ import (
 
 var fieldRe = regexp.MustCompile(`<(?:input|select|textarea)[^>]*\bname="([^"]+)"`)
 
-// maxInputBytes caps stdin/file input: a saved form page is well under
-// 16 MiB, so anything larger is not buffered whole into memory.
-// A var so tests can shrink it.
-var maxInputBytes int64 = 16 << 20
-
-func readLimited(r io.Reader) ([]byte, error) {
-	data, err := io.ReadAll(io.LimitReader(r, maxInputBytes+1))
-	if err != nil {
-		return nil, err
-	}
-	if int64(len(data)) > maxInputBytes {
-		return nil, fmt.Errorf("input too large (limit %d bytes)", maxInputBytes)
-	}
-	return data, nil
-}
-
 func extractFields(html string) []string {
 	matches := fieldRe.FindAllStringSubmatch(html, -1)
 	names := []string{}
@@ -63,19 +47,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		err  error
 	)
 	if fs.NArg() == 1 {
-		var f *os.File
-		f, err = os.Open(fs.Arg(0))
-		if err == nil {
-			data, err = readLimited(f)
-			f.Close()
-		}
+		data, err = os.ReadFile(fs.Arg(0))
 		if err != nil {
 			fmt.Fprintf(stderr, "htmlfields: %v\n", err)
 			fs.Usage()
 			return 2
 		}
 	} else {
-		data, err = readLimited(stdin)
+		data, err = io.ReadAll(stdin)
 		if err != nil {
 			fmt.Fprintf(stderr, "htmlfields: %v\n", err)
 			fs.Usage()
