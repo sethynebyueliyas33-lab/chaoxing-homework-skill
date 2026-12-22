@@ -5,6 +5,11 @@ cookies*.txt
 .env
 # build outputs
 scripts/relay-go/relay
+scripts/healthcheck-go/healthcheck
+scripts/urltools-go/urltools
+scripts/htmlfields-go/htmlfields
+scripts/courselinks-go/courselinks
+scripts/answers-go/answers
 __pycache__/
 *.pyc
 .venv/
