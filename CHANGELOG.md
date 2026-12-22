@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.2
+- skill.yaml 版本对齐（1.2.0→1.6.2，此前落后 CHANGELOG）
+- CI 最小权限（contents: read）+ 并发取消旧跑
+- .gitignore 补密钥文件模式（私钥/credentials/secret/token）
+
 ## 1.6.1
 - 实录更新：口语分段读法、底噪轮换、提交前核对、成功页与出分口径
 
