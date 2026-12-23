@@ -32,6 +32,16 @@ func TestMaskURL(t *testing.T) {
 			want: "https://example.com/work?courseId=10&enc=<masked>",
 		},
 		{
+			name: "mask keeps fragment and semicolon params",
+			in:   "https://example.com/work?enc=secret123#section2",
+			want: "https://example.com/work?enc=<masked>#section2",
+		},
+		{
+			name: "mask stops at semicolon separator",
+			in:   "https://example.com/work?standardEnc=stdsecret;courseId=10",
+			want: "https://example.com/work?standardEnc=<masked>;courseId=10",
+		},
+		{
 			name: "mask multiple occurrences and empty enc",
 			in:   "https://example.com/work?enc=first&standardEnc=second&enc=",
 			want: "https://example.com/work?enc=<masked>&standardEnc=<masked>&enc=<masked>",
@@ -85,6 +95,14 @@ func TestParseIDs(t *testing.T) {
 			want: [][2]string{
 				{"courseId", "first"},
 				{"classId", "c1"},
+			},
+		},
+		{
+			name: "ids value stops at fragment and semicolon",
+			in:   "https://example.com/page?courseId=101#top&workId=303;classId=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"workId", "303"},
 			},
 		},
 		{

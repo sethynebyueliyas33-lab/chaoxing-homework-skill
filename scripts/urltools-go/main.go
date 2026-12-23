@@ -2,7 +2,9 @@
 // query parameters in a URL and extracts well-known ID parameters.
 // It is the Go counterpart of mask() and parse_ids() in ../_common.py,
 // with one deliberate difference: enc/standardEnc values are never
-// printed, only reported as present (masked).
+// printed, only reported as present (masked). Values stop at &, #
+// (fragment) and ; (alternate separator) so masking never swallows
+// the fragment or a following parameter.
 package main
 
 import (
@@ -12,8 +14,8 @@ import (
 )
 
 var (
-	reMaskEnc         = regexp.MustCompile(`enc=[^&]*`)
-	reMaskStandardEnc = regexp.MustCompile(`standardEnc=[^&]*`)
+	reMaskEnc         = regexp.MustCompile(`enc=[^&#;]*`)
+	reMaskStandardEnc = regexp.MustCompile(`standardEnc=[^&#;]*`)
 )
 
 type paramSpec struct {
@@ -23,12 +25,12 @@ type paramSpec struct {
 }
 
 var idSpecs = []paramSpec{
-	{key: "courseId", re: regexp.MustCompile(`[?&]courseId=([^&]+)`)},
-	{key: "classId", re: regexp.MustCompile(`[?&]classId=([^&]+)`)},
-	{key: "workId", re: regexp.MustCompile(`[?&]workId=([^&]+)`)},
-	{key: "answerId", re: regexp.MustCompile(`[?&]answerId=([^&]+)`)},
-	{key: "enc", re: regexp.MustCompile(`[?&]enc=([^&]+)`), masked: true},
-	{key: "standardEnc", re: regexp.MustCompile(`[?&]standardEnc=([^&]+)`), masked: true},
+	{key: "courseId", re: regexp.MustCompile(`[?&]courseId=([^&#;]+)`)},
+	{key: "classId", re: regexp.MustCompile(`[?&]classId=([^&#;]+)`)},
+	{key: "workId", re: regexp.MustCompile(`[?&]workId=([^&#;]+)`)},
+	{key: "answerId", re: regexp.MustCompile(`[?&]answerId=([^&#;]+)`)},
+	{key: "enc", re: regexp.MustCompile(`[?&]enc=([^&#;]+)`), masked: true},
+	{key: "standardEnc", re: regexp.MustCompile(`[?&]standardEnc=([^&#;]+)`), masked: true},
 }
 
 func maskURL(rawURL string) string {
