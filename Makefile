@@ -5,7 +5,7 @@ GO ?= go
 PY ?= python3
 GO_DIRS := scripts/relay-go scripts/healthcheck-go scripts/urltools-go scripts/htmlfields-go scripts/courselinks-go scripts/answers-go
 
-.PHONY: build test check vet compile clean
+.PHONY: build test check vet compile shell clean
 
 build: ## build all Go components (single static binaries)
 	@for d in $(GO_DIRS); do echo "== $$d"; (cd $$d && $(GO) build -o $$(basename $$d | sed 's/-go$$//') .); done
@@ -19,7 +19,10 @@ test: ## Go unit tests (all components)
 compile: ## byte-compile every Python script
 	$(PY) -m py_compile scripts/*.py
 
-check: vet test compile ## everything CI runs
+shell: ## syntax-check the installer (CI also smoke-runs it into a temp dest)
+	bash -n install.sh
+
+check: vet test compile shell ## local gate (CI additionally smoke-runs install.sh + secret scan)
 	@echo "check OK"
 
 clean:
