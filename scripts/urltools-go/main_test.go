@@ -42,6 +42,16 @@ func TestMaskURL(t *testing.T) {
 			want: "https://example.com/work?standardEnc=<masked>;courseId=10",
 		},
 		{
+			name: "mask is case-insensitive, keeps key spelling",
+			in:   "https://example.com/work?ENC=secret123&StandardEnc=stdsecret&courseId=10",
+			want: "https://example.com/work?ENC=<masked>&StandardEnc=<masked>&courseId=10",
+		},
+		{
+			name: "mask leaves keys merely ending in enc alone",
+			in:   "https://example.com/work?xenc=keepme&myenc=keep2&enc=secret123",
+			want: "https://example.com/work?xenc=keepme&myenc=keep2&enc=<masked>",
+		},
+		{
 			name: "mask multiple occurrences and empty enc",
 			in:   "https://example.com/work?enc=first&standardEnc=second&enc=",
 			want: "https://example.com/work?enc=<masked>&standardEnc=<masked>&enc=<masked>",

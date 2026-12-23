@@ -13,10 +13,10 @@ import (
 	"regexp"
 )
 
-var (
-	reMaskEnc         = regexp.MustCompile(`enc=[^&#;]*`)
-	reMaskStandardEnc = regexp.MustCompile(`standardEnc=[^&#;]*`)
-)
+// Masking requires a parameter boundary (start, ?, &, ; or #) and is
+// case-insensitive: ENC=/StandardEnc= must not leak, while an innocent
+// key that merely ends in "enc" (xenc=) must not be mangled.
+var reMaskEnc = regexp.MustCompile(`(?i)(^|[?&;#])(standardEnc|enc)=[^&#;]*`)
 
 type paramSpec struct {
 	key    string
@@ -34,9 +34,7 @@ var idSpecs = []paramSpec{
 }
 
 func maskURL(rawURL string) string {
-	res := reMaskEnc.ReplaceAllLiteralString(rawURL, "enc=<masked>")
-	res = reMaskStandardEnc.ReplaceAllLiteralString(res, "standardEnc=<masked>")
-	return res
+	return reMaskEnc.ReplaceAllString(rawURL, "${1}${2}=<masked>")
 }
 
 func parseIDs(rawURL string) [][2]string {
