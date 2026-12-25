@@ -15,7 +15,10 @@ import (
 
 // Masking requires a parameter boundary (start, ?, &, ; or #) and is
 // case-insensitive: ENC=/StandardEnc= must not leak, while an innocent
-// key that merely ends in "enc" (xenc=) must not be mangled.
+// key that merely ends in "enc" (xenc=) must not be mangled. parseIDs
+// matches keys case-insensitively too: a URL the masker treats as
+// carrying ENC= must not report "no enc present" from ids, and a
+// CourseId= spelling must still yield the course id.
 var reMaskEnc = regexp.MustCompile(`(?i)(^|[?&;#])(standardEnc|enc)=[^&#;]*`)
 
 type paramSpec struct {
@@ -25,12 +28,12 @@ type paramSpec struct {
 }
 
 var idSpecs = []paramSpec{
-	{key: "courseId", re: regexp.MustCompile(`[?&]courseId=([^&#;]+)`)},
-	{key: "classId", re: regexp.MustCompile(`[?&]classId=([^&#;]+)`)},
-	{key: "workId", re: regexp.MustCompile(`[?&]workId=([^&#;]+)`)},
-	{key: "answerId", re: regexp.MustCompile(`[?&]answerId=([^&#;]+)`)},
-	{key: "enc", re: regexp.MustCompile(`[?&]enc=([^&#;]+)`), masked: true},
-	{key: "standardEnc", re: regexp.MustCompile(`[?&]standardEnc=([^&#;]+)`), masked: true},
+	{key: "courseId", re: regexp.MustCompile(`(?i)[?&]courseId=([^&#;]+)`)},
+	{key: "classId", re: regexp.MustCompile(`(?i)[?&]classId=([^&#;]+)`)},
+	{key: "workId", re: regexp.MustCompile(`(?i)[?&]workId=([^&#;]+)`)},
+	{key: "answerId", re: regexp.MustCompile(`(?i)[?&]answerId=([^&#;]+)`)},
+	{key: "enc", re: regexp.MustCompile(`(?i)[?&]enc=([^&#;]+)`), masked: true},
+	{key: "standardEnc", re: regexp.MustCompile(`(?i)[?&]standardEnc=([^&#;]+)`), masked: true},
 }
 
 func maskURL(rawURL string) string {

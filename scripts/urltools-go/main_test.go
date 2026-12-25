@@ -116,6 +116,15 @@ func TestParseIDs(t *testing.T) {
 			},
 		},
 		{
+			name: "ids keys are case-insensitive like mask, xenc ignored",
+			in:   "https://example.com/page?CourseId=101&ENC=secret&xenc=keep&CLASSID=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"classId", "22"},
+				{"enc", "<masked>"},
+			},
+		},
+		{
 			name: "ids value stops at &",
 			in:   "https://example.com/page?courseId=abc123&extra=ignore&answerId=xyz789&tail=0",
 			want: [][2]string{
