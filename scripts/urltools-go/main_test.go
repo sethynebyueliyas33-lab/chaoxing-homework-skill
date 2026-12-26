@@ -108,16 +108,26 @@ func TestParseIDs(t *testing.T) {
 			},
 		},
 		{
-			name: "ids value stops at fragment and semicolon",
+			name: "ids value stops at fragment and semicolon, next param still parsed",
 			in:   "https://example.com/page?courseId=101#top&workId=303;classId=22",
 			want: [][2]string{
 				{"courseId", "101"},
+				{"classId", "22"},
 				{"workId", "303"},
 			},
 		},
 		{
 			name: "ids keys are case-insensitive like mask, xenc ignored",
 			in:   "https://example.com/page?CourseId=101&ENC=secret&xenc=keep&CLASSID=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"classId", "22"},
+				{"enc", "<masked>"},
+			},
+		},
+		{
+			name: "ids semicolon and fragment boundaries like mask",
+			in:   "https://example.com/page?enc=secret;courseId=101#classId=22",
 			want: [][2]string{
 				{"courseId", "101"},
 				{"classId", "22"},
