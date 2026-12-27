@@ -32,6 +32,26 @@ func TestMaskURL(t *testing.T) {
 			want: "https://example.com/work?courseId=10&enc=<masked>",
 		},
 		{
+			name: "mask keeps fragment and semicolon params",
+			in:   "https://example.com/work?enc=secret123#section2",
+			want: "https://example.com/work?enc=<masked>#section2",
+		},
+		{
+			name: "mask stops at semicolon separator",
+			in:   "https://example.com/work?standardEnc=stdsecret;courseId=10",
+			want: "https://example.com/work?standardEnc=<masked>;courseId=10",
+		},
+		{
+			name: "mask is case-insensitive, keeps key spelling",
+			in:   "https://example.com/work?ENC=secret123&StandardEnc=stdsecret&courseId=10",
+			want: "https://example.com/work?ENC=<masked>&StandardEnc=<masked>&courseId=10",
+		},
+		{
+			name: "mask leaves keys merely ending in enc alone",
+			in:   "https://example.com/work?xenc=keepme&myenc=keep2&enc=secret123",
+			want: "https://example.com/work?xenc=keepme&myenc=keep2&enc=<masked>",
+		},
+		{
 			name: "mask multiple occurrences and empty enc",
 			in:   "https://example.com/work?enc=first&standardEnc=second&enc=",
 			want: "https://example.com/work?enc=<masked>&standardEnc=<masked>&enc=<masked>",
@@ -85,6 +105,33 @@ func TestParseIDs(t *testing.T) {
 			want: [][2]string{
 				{"courseId", "first"},
 				{"classId", "c1"},
+			},
+		},
+		{
+			name: "ids value stops at fragment and semicolon, next param still parsed",
+			in:   "https://example.com/page?courseId=101#top&workId=303;classId=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"classId", "22"},
+				{"workId", "303"},
+			},
+		},
+		{
+			name: "ids keys are case-insensitive like mask, xenc ignored",
+			in:   "https://example.com/page?CourseId=101&ENC=secret&xenc=keep&CLASSID=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"classId", "22"},
+				{"enc", "<masked>"},
+			},
+		},
+		{
+			name: "ids semicolon and fragment boundaries like mask",
+			in:   "https://example.com/page?enc=secret;courseId=101#classId=22",
+			want: [][2]string{
+				{"courseId", "101"},
+				{"classId", "22"},
+				{"enc", "<masked>"},
 			},
 		},
 		{
