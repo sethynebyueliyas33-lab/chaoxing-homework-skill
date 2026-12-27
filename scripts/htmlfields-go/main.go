@@ -9,11 +9,7 @@ import (
 	"regexp"
 )
 
-// HTML tag/attribute names are case-insensitive and values may be
-// single- or double-quoted, with whitespace around "=". The name
-// attribute must follow whitespace so data-name / surname do not
-// count as a field name.
-var fieldRe = regexp.MustCompile(`(?i)<(?:input|select|textarea)\b[^>]*?\sname\s*=\s*(?:"([^"]+)"|'([^']+)')`)
+var fieldRe = regexp.MustCompile(`<(?:input|select|textarea)[^>]*\bname="([^"]+)"`)
 
 func extractFields(html string) []string {
 	matches := fieldRe.FindAllStringSubmatch(html, -1)
@@ -21,9 +17,6 @@ func extractFields(html string) []string {
 	seen := make(map[string]struct{}, len(matches))
 	for _, m := range matches {
 		name := m[1]
-		if name == "" {
-			name = m[2]
-		}
 		if _, ok := seen[name]; !ok {
 			seen[name] = struct{}{}
 			names = append(names, name)

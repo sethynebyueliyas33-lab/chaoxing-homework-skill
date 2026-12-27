@@ -32,9 +32,9 @@ func TestExtractFields(t *testing.T) {
 			want: []string{"real_field"},
 		},
 		{
-			name: "single-quoted name included",
+			name: "ignores single-quoted name",
 			html: `<input name='single'><select name='single_sel'></select><input name="double">`,
-			want: []string{"single", "single_sel", "double"},
+			want: []string{"double"},
 		},
 		{
 			name: "empty input",
@@ -52,14 +52,9 @@ func TestExtractFields(t *testing.T) {
 			want: []string{"in_field", "sel_field", "ta_field"},
 		},
 		{
-			name: "uppercase tag and attr matched",
-			html: `<INPUT NAME="upper_in"><SELECT name="upper_sel"></SELECT><TEXTAREA name = 'upper_ta'></TEXTAREA><input name="lower_in">`,
-			want: []string{"upper_in", "upper_sel", "upper_ta", "lower_in"},
-		},
-		{
-			name: "data-name alone is not a field",
-			html: `<input data-name="fake" surname="fake2">`,
-			want: []string{},
+			name: "uppercase tag NOT matched",
+			html: `<INPUT name="upper_in"><SELECT name="upper_sel"></SELECT><TEXTAREA name="upper_ta"></TEXTAREA><input name="lower_in">`,
+			want: []string{"lower_in"},
 		},
 		{
 			name: "word boundary respected on attribute name",

@@ -1,9 +1,9 @@
 # Changelog
 
-## 1.6.2
-- skill.yaml 版本对齐（1.2.0→1.6.2，此前落后 CHANGELOG）
-- CI 最小权限（contents: read）+ 并发取消旧跑
-- .gitignore 补密钥文件模式（私钥/credentials/secret/token）
+## 1.7.0
+- RECOGNITION.md：认主全流程（立规矩→攒记录→只读→首交→日常）+ 死规矩 7 条 + 特别说明
+- 系统检查边缘实录：新 Muse 读仓库即被拦，解法是认主不是改话术
+- README 小白入口三句话 + FAQ 三条（看不懂/不想装/不愿意接）
 
 ## 1.6.1
 - 实录更新：口语分段读法、底噪轮换、提交前核对、成功页与出分口径

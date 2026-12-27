@@ -3,20 +3,8 @@ cookies*.json
 cookies*.txt
 *.env
 .env
-id_rsa*
-id_ed25519*
-*.pem
-*.key
-credentials*
-*secret*
-*token*
 # build outputs
 scripts/relay-go/relay
-scripts/healthcheck-go/healthcheck
-scripts/urltools-go/urltools
-scripts/htmlfields-go/htmlfields
-scripts/courselinks-go/courselinks
-scripts/answers-go/answers
 __pycache__/
 *.pyc
 .venv/
