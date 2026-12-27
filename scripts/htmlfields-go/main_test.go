@@ -141,3 +141,30 @@ func TestCLI(t *testing.T) {
 		}
 	})
 }
+
+func TestOversizedInputRejected(t *testing.T) {
+	old := maxInputBytes
+	maxInputBytes = 16
+	t.Cleanup(func() { maxInputBytes = old })
+	big := strings.NewReader(`<input name="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">`)
+	var stdout, stderr bytes.Buffer
+	if code := run(nil, big, &stdout, &stderr); code != 2 {
+		t.Fatalf("stdin exit code = %d, want 2 (stdout: %s)", code, stdout.String())
+	}
+	dir := t.TempDir()
+	p := filepath.Join(dir, "big.html")
+	if err := os.WriteFile(p, []byte(`<input name="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if code := run([]string{p}, strings.NewReader(""), &stdout, &stderr); code != 2 {
+		t.Fatalf("file exit code = %d, want 2 (stdout: %s)", code, stdout.String())
+	}
+	// At/under the cap still parses normally.
+	stdout.Reset()
+	stderr.Reset()
+	if code := run(nil, strings.NewReader(`<input name="a">`), &stdout, &stderr); code != 0 || stdout.String() != "a\n" {
+		t.Fatalf("small input code=%d stdout=%q, want 0 and \"a\\n\"", code, stdout.String())
+	}
+}

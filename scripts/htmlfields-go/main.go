@@ -15,6 +15,23 @@ import (
 // count as a field name.
 var fieldRe = regexp.MustCompile(`(?i)<(?:input|select|textarea)\b[^>]*?\sname\s*=\s*(?:"([^"]+)"|'([^']+)')`)
 
+// maxInputBytes caps stdin/file input: a saved form page is well under
+// 16 MiB, so anything past that is a mistake or abuse, not input worth
+// buffering whole into memory (answers-go/courselinks-go already cap
+// theirs; this parser read unbounded). A var so tests can shrink it.
+var maxInputBytes int64 = 16 << 20
+
+func readLimited(r io.Reader) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r, maxInputBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > maxInputBytes {
+		return nil, fmt.Errorf("input too large (limit %d bytes)", maxInputBytes)
+	}
+	return raw, nil
+}
+
 func extractFields(html string) []string {
 	matches := fieldRe.FindAllStringSubmatch(html, -1)
 	names := []string{}
@@ -54,14 +71,21 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		err  error
 	)
 	if fs.NArg() == 1 {
-		data, err = os.ReadFile(fs.Arg(0))
+		f, ferr := os.Open(fs.Arg(0))
+		if ferr != nil {
+			fmt.Fprintf(stderr, "htmlfields: %v\n", ferr)
+			fs.Usage()
+			return 2
+		}
+		data, err = readLimited(f)
+		f.Close()
 		if err != nil {
 			fmt.Fprintf(stderr, "htmlfields: %v\n", err)
 			fs.Usage()
 			return 2
 		}
 	} else {
-		data, err = io.ReadAll(stdin)
+		data, err = readLimited(stdin)
 		if err != nil {
 			fmt.Fprintf(stderr, "htmlfields: %v\n", err)
 			fs.Usage()
