@@ -144,3 +144,55 @@ func TestUpstreamNon200RelayedVerbatim(t *testing.T) {
 		t.Fatalf("want verbatim 407, got %q", head)
 	}
 }
+
+func TestUpstream200NoReasonPhraseTunnels(t *testing.T) {
+	upstreamAddr, _ = startUpstream(t, "HTTP/1.1 200\r\n\r\n", true)
+	authHeader = ""
+	c := dial(t, startRelay(t))
+	io.WriteString(c, "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n")
+	r := bufio.NewReader(c)
+	if head := readHead(t, r); !strings.Contains(head, "200 Connection Established") {
+		t.Fatalf("want tunnel 200, got %q", head)
+	}
+	io.WriteString(c, "ping")
+	buf := make([]byte, 4)
+	if _, err := io.ReadFull(r, buf); err != nil || string(buf) != "ping" {
+		t.Fatalf("echo: %q %v", buf, err)
+	}
+}
+
+func TestOversizedSingleLineHeadRejected(t *testing.T) {
+	var gotHead chan string
+	upstreamAddr, gotHead = startUpstream(t, "HTTP/1.1 200 OK\r\n\r\n", false)
+	authHeader = ""
+	c := dial(t, startRelay(t))
+	// One huge line with no newline: must be cut at the cap, not buffered whole.
+	io.WriteString(c, "CONNECT "+strings.Repeat("a", 256*1024))
+	c.SetReadDeadline(time.Now().Add(3 * time.Second))
+	if _, err := c.Read(make([]byte, 1)); err == nil {
+		t.Fatal("want connection closed on oversized head")
+	}
+	select {
+	case h := <-gotHead:
+		t.Fatalf("upstream must not be dialed, got head %q", h)
+	default:
+	}
+}
+
+func TestSlowHeadTimesOut(t *testing.T) {
+	old := headTimeout
+	headTimeout = 200 * time.Millisecond
+	defer func() { headTimeout = old }()
+	upstreamAddr, _ = startUpstream(t, "HTTP/1.1 200 OK\r\n\r\n", false)
+	authHeader = ""
+	c := dial(t, startRelay(t))
+	io.WriteString(c, "CONNECT example.com:443 HTTP/1.1\r\n") // never finishes head
+	c.SetReadDeadline(time.Now().Add(3 * time.Second))
+	start := time.Now()
+	if _, err := c.Read(make([]byte, 1)); err == nil {
+		t.Fatal("want connection closed after head timeout")
+	}
+	if time.Since(start) > 2*time.Second {
+		t.Fatal("head timeout took too long")
+	}
+}

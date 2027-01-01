@@ -25,28 +25,48 @@ import (
 var (
 	upstreamAddr string
 	authHeader   string
+	// headTimeout bounds reading either request/response head, so a
+	// slow-loris peer cannot pin a goroutine forever.
+	headTimeout = 30 * time.Second
 )
+
+const maxHeadBytes = 64 * 1024
+
+// readHTTPHead reads an HTTP head (up to the blank line) from r. The cap is
+// enforced per fragment: a single line with no newline is cut at
+// maxHeadBytes instead of being buffered whole before the check.
+func readHTTPHead(r *bufio.Reader) (string, error) {
+	var head strings.Builder
+	for {
+		frag, err := r.ReadSlice('\n')
+		head.Write(frag)
+		if head.Len() > maxHeadBytes {
+			return "", fmt.Errorf("head exceeds %d bytes", maxHeadBytes)
+		}
+		if err == bufio.ErrBufferFull {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		if h := head.String(); h == "\r\n" || h == "\n" || strings.HasSuffix(h, "\r\n\r\n") || strings.HasSuffix(h, "\n\n") {
+			return head.String(), nil
+		}
+	}
+}
 
 func handle(client net.Conn) {
 	defer client.Close()
 
 	// Read the request head (up to the blank line), like the Python version.
 	reader := bufio.NewReader(client)
-	var head strings.Builder
-	for {
-		line, err := reader.ReadString('\n')
-		if err != nil {
-			return
-		}
-		head.WriteString(line)
-		if line == "\r\n" || line == "\n" {
-			break
-		}
-		if head.Len() > 64*1024 {
-			return
-		}
+	client.SetReadDeadline(time.Now().Add(headTimeout))
+	head, err := readHTTPHead(reader)
+	if err != nil {
+		return
 	}
-	parts := strings.Fields(strings.SplitN(head.String(), "\r\n", 2)[0])
+	client.SetReadDeadline(time.Time{})
+	parts := strings.Fields(strings.SplitN(head, "\r\n", 2)[0])
 	if len(parts) < 2 || !strings.EqualFold(parts[0], "CONNECT") {
 		client.Write([]byte("HTTP/1.1 405 Method Not Allowed\r\n\r\n"))
 		return
@@ -71,23 +91,15 @@ func handle(client net.Conn) {
 
 	// Read the upstream response head.
 	upReader := bufio.NewReader(upstream)
-	var resp strings.Builder
-	for {
-		line, err := upReader.ReadString('\n')
-		if err != nil {
-			return
-		}
-		resp.WriteString(line)
-		if line == "\r\n" || line == "\n" {
-			break
-		}
-		if resp.Len() > 64*1024 {
-			return
-		}
+	upstream.SetReadDeadline(time.Now().Add(headTimeout))
+	resp, err := readHTTPHead(upReader)
+	if err != nil {
+		return
 	}
-	statusLine := strings.SplitN(resp.String(), "\r\n", 2)[0]
-	if !strings.Contains(statusLine, " 200 ") {
-		client.Write([]byte(resp.String()))
+	upstream.SetReadDeadline(time.Time{})
+	statusFields := strings.Fields(strings.SplitN(resp, "\r\n", 2)[0])
+	if len(statusFields) < 2 || statusFields[1] != "200" {
+		client.Write([]byte(resp))
 		return
 	}
 	if _, err := client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n")); err != nil {
